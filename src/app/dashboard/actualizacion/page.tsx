@@ -1244,18 +1244,20 @@ function EditDocsModal({ solicitud, onClose, onSuccess }: {
   const [voucherFile, setVoucherFile] = useState<File | null>(null);
   const [dniAnversoFile, setDniAnversoFile] = useState<File | null>(null);
   const [dniReversoFile, setDniReversoFile] = useState<File | null>(null);
+  const [boletaFile, setBoletaFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const voucherRef = useRef<HTMLInputElement>(null);
   const dniAnversoRef = useRef<HTMLInputElement>(null);
   const dniReversoRef = useRef<HTMLInputElement>(null);
+  const boletaRef = useRef<HTMLInputElement>(null);
 
   const tieneVoucher = solicitud.voucher_url && solicitud.voucher_url !== "registro-manual";
   const tieneAnverso = solicitud.dni_anverso_url && solicitud.dni_anverso_url !== "registro-manual";
   const tieneReverso = solicitud.dni_reverso_url && solicitud.dni_reverso_url !== "registro-manual";
 
   async function handleSave() {
-    if (!voucherFile && !dniAnversoFile && !dniReversoFile) {
+    if (!voucherFile && !dniAnversoFile && !dniReversoFile && !boletaFile) {
       onClose();
       return;
     }
@@ -1301,6 +1303,16 @@ function EditDocsModal({ solicitud, onClose, onSuccess }: {
         updates.dni_reverso_url = data.publicUrl;
       }
 
+      if (boletaFile) {
+        const ext = boletaFile.name.split(".").pop()?.toLowerCase() || "pdf";
+        const path = `${dni}/boleta-edit-${ts}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from("tramites-mcm").upload(path, boletaFile, { upsert: true, contentType: boletaFile.type });
+        if (upErr) throw new Error(`Error subiendo boleta: ${upErr.message}`);
+        const { data } = supabase.storage.from("tramites-mcm").getPublicUrl(path);
+        updates.pdf_boleta_url = data.publicUrl;
+      }
+
       // Actualizar en BD
       const res = await fetch("/api/admin/solicitudes-ops", {
         method: "PUT",
@@ -1336,6 +1348,15 @@ function EditDocsModal({ solicitud, onClose, onSuccess }: {
         )}
 
         <div className="space-y-4">
+          {/* Boleta / Comprobante */}
+          <DocUploadField
+            label="Boleta / Comprobante"
+            currentUrl={solicitud.pdf_boleta_url ?? null}
+            file={boletaFile}
+            inputRef={boletaRef}
+            onFileChange={setBoletaFile}
+          />
+
           {/* Voucher */}
           <DocUploadField
             label="Voucher de pago"
