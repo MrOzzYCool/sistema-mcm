@@ -52,6 +52,7 @@ export interface SolicitudDB {
   tipo_formulario?: "tramite" | "actualizacion";
   grupo_actualizacion_id?: string | null;
   created_at?: string;
+  fecha_pago?: string | null; // fecha real del pago (ISO)
 }
 
 // ─── Tipos de la tabla 'grupos_actualizacion' ────────────────────────────────

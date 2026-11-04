@@ -1245,6 +1245,7 @@ function EditDocsModal({ solicitud, onClose, onSuccess }: {
   const [dniAnversoFile, setDniAnversoFile] = useState<File | null>(null);
   const [dniReversoFile, setDniReversoFile] = useState<File | null>(null);
   const [boletaFile, setBoletaFile] = useState<File | null>(null);
+  const [fechaPago, setFechaPago] = useState<string>(solicitud.fecha_pago ? solicitud.fecha_pago.slice(0, 10) : "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const voucherRef = useRef<HTMLInputElement>(null);
@@ -1257,7 +1258,7 @@ function EditDocsModal({ solicitud, onClose, onSuccess }: {
   const tieneReverso = solicitud.dni_reverso_url && solicitud.dni_reverso_url !== "registro-manual";
 
   async function handleSave() {
-    if (!voucherFile && !dniAnversoFile && !dniReversoFile && !boletaFile) {
+    if (!voucherFile && !dniAnversoFile && !dniReversoFile && !boletaFile && !fechaPago) {
       onClose();
       return;
     }
@@ -1313,6 +1314,10 @@ function EditDocsModal({ solicitud, onClose, onSuccess }: {
         updates.pdf_boleta_url = data.publicUrl;
       }
 
+      if (fechaPago) {
+        updates.fecha_pago = new Date(fechaPago + "T12:00:00").toISOString();
+      }
+
       // Actualizar en BD
       const res = await fetch("/api/admin/solicitudes-ops", {
         method: "PUT",
@@ -1356,6 +1361,14 @@ function EditDocsModal({ solicitud, onClose, onSuccess }: {
             inputRef={boletaRef}
             onFileChange={setBoletaFile}
           />
+
+          {/* Fecha del pago */}
+          <div>
+            <label className="block text-xs font-medium text-mcm-text mb-1">Fecha del pago</label>
+            <input type="date" value={fechaPago} onChange={(e) => setFechaPago(e.target.value)}
+              className="w-full border border-mcm-border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[#C62828]" />
+            <p className="text-xs text-mcm-muted mt-1">Fecha real en que se realizó el pago (para contabilidad).</p>
+          </div>
 
           {/* Voucher */}
           <DocUploadField
