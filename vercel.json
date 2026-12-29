@@ -1,6 +1,12 @@
-{
+﻿{
   "framework": "nextjs",
   "buildCommand": "npm run build",
   "outputDirectory": ".next",
-  "installCommand": "npm install"
+  "installCommand": "npm install",
+  "crons": [
+    {
+      "path": "/api/admin/cron/keepalive",
+      "schedule": "0 12 */3 * *"
+    }
+  ]
 }
