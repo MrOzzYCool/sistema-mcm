@@ -3,10 +3,11 @@
   "buildCommand": "npm run build",
   "outputDirectory": ".next",
   "installCommand": "npm install",
-  "crons": [
-    {
+  "schedules": {
+    "supabase-keepalive": {
+      "schedule": "0 12 */3 * *",
       "path": "/api/admin/cron/keepalive",
-      "schedule": "0 12 */3 * *"
+      "requestMethod": "GET"
     }
-  ]
+  }
 }
