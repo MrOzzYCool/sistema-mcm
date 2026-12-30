@@ -242,13 +242,12 @@ export async function POST(req: NextRequest) {
       .insert({
         plan_id: plan.id,
         tipo: "examen",
-        numero: null,
+        // numero omitido: la BD usa el default (1); enviarlo como null viola NOT NULL
         concepto,
         amount_original: monto,
         amount: monto,
         due_date: dueDate,
         status: "pending",
-        fecha_pago: null,
       })
       .select("id")
       .single();
